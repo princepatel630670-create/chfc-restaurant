@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHFC Fast Food Restaurant | Veg Burger &amp; Pizza Hub</title>
+<meta name="description" content="CHFC Fast Food Restaurant, Lakhimpur. Pure vegetarian burgers, pizza, momos and more.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--red:#c8102e;--gold:#e8b84b;--ink:#180f0f;--cream:#fff8f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:white;padding:12px max(16px,calc(50% - 480px));display:flex;gap:18px;overflow:auto;white-space:nowrap}
+nav a{color:white;text-decoration:none}nav b{color:var(--gold)}
+header{background:var(--red);color:#fff;padding:55px max(16px,calc(50% - 480px));border-bottom:8px solid var(--gold)}
+h1,h2{font-family:Georgia,serif;line-height:1.15}h1{font-size:clamp(2rem,7vw,3.5rem);margin:0 0 12px}h2{margin:0 0 16px}
+section{padding:32px max(16px,calc(50% - 480px))}.btn,button{display:inline-block;border:0;border-radius:7px;padding:10px 16px;background:var(--red);color:white;font:600 15px system-ui;cursor:pointer;text-decoration:none;margin:5px 5px 0 0}
+header .btn{background:var(--gold);color:var(--ink)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:white;border:1px solid #eadbca;border-radius:12px;padding:14px}.card img{width:100%;height:145px;object-fit:cover;border-radius:8px}.ic{font-size:42px}.veg{color:#17833a}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:15px}.tabs button{white-space:nowrap;background:white;color:var(--ink);border:1px solid var(--ink)}.tabs button.on{background:var(--ink);color:var(--gold)}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #c9bdb1;border-radius:7px;font:inherit}textarea{min-height:85px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eadbca}.row span:first-child{flex:1}
+footer{background:var(--ink);color:white;padding:28px max(16px,calc(50% - 480px))}
+#adminPanel{max-width:760px;margin:20px auto;padding:16px;background:white;border-radius:12px}#adminPanel fieldset{border:1px solid #e4c77c;border-radius:9px;margin:12px 0;padding:12px}
+#adminPanel label{display:block;font-size:14px}#adminPanel input[type=checkbox]{width:auto}#adminPanel button{width:auto}#adminPanel img{max-width:100px;display:block;margin:8px 0}
+.notice{padding:10px;background:#fff0cf;border-radius:8px;margin:10px 0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="shop">
+<nav><b>CHFC</b><a href="#menu">Menu</a><a href="#cart">Cart (<span id="cartCount">0</span>)</a><a href="#contact">Contact</a><a href="#admin">Admin</a></nav>
+<header><h1>Welcome to CHFC – The Burger &amp; Pizza Hub</h1><p>Fresh Taste, Great Quality, Every Bite! Pure veg.</p><p id="offer"></p><a class="btn" href="#cart">Order Now</a><a class="btn" href="#menu">Explore Menu</a></header>
+<section><h2>Best sellers</h2><div class="grid" id="best"></div></section>
+<section id="menu"><h2>Food menu</h2><div class="tabs" id="tabs"></div><div class="grid" id="items"></div></section>
+<section id="cart"><h2>Your order</h2><div id="cartList"></div>
+<form id="orderForm"><input id="customerName" placeholder="Your name" required maxlength="80"><input id="mobile" placeholder="10-digit mobile number" inputmode="numeric" pattern="[0-9]{10}" required><textarea id="address" placeholder="Delivery address" required maxlength="300"></textarea><button type="submit">Send order on WhatsApp</button><p>Your order is confirmed when the restaurant replies.</p></form></section>
+<section id="contact"><h2>Visit us</h2><p id="restaurantInfo">CHFC Fast Food Restaurant<br>Near Don Bosco School, Awas Vikas Colony, Lakhimpur, Uttar Pradesh – 262701</p><a class="btn" id="callLink" href="tel:+917007387666">Call 070073 87666</a><a class="btn" id="waLink" href="https://wa.me/917007387666">WhatsApp</a><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=CHFC+Fast+Food+Restaurant+Lakhimpur" target="_blank" rel="noopener">Open in Google Maps</a><h2 style="margin-top:25px">Send a message</h2><form id="contactForm"><textarea id="message" placeholder="Your message" required></textarea><button>Send on WhatsApp</button></form></section>
+<footer><b>CHFC Fast Food Restaurant</b><p>The Burger &amp; Pizza Hub</p><p>© <span id="year"></span> CHFC</p></footer>
+</div>
+
+<div id="adminPanel" hidden>
+<a href="#" id="backToSite">← Website</a><h1>CHFC Admin Panel</h1><p id="adminMessage" role="status" aria-live="polite" class="notice"></p>
+<form id="loginForm"><h2>Admin Login</h2><input id="adminEmail" type="email" placeholder="Admin email" required autocomplete="username"><input id="adminPassword" type="password" placeholder="Password" required autocomplete="current-password"><button type="submit">Log in</button></form>
+<div id="adminApp" hidden>
+<button id="logoutButton" type="button">Log out</button>
+<h2>Orders (latest 30)</h2><div id="orders"></div>
+<h2>Restaurant settings</h2><div id="settings"></div>
+<h2>Dishes</h2><div id="dishes"></div>
+<button id="addDish" type="button">+ Add dish</button><button id="saveAll" type="button">Save all changes</button>
+<h2 style="margin-top:25px">Change password</h2><input id="newPassword" type="password" minlength="8" placeholder="New password (8+ characters)" autocomplete="new-password"><button id="changePassword" type="button">Change password</button>
+</div>
+<p class="notice">Admin login uses Firebase Authentication. The admin account must be authorized by adding its Firebase Auth UID to the Firestore <b>admins</b> collection. See README for setup.</p>
+</div>
+
+<script type="module">
+const firebaseConfig={
+ apiKey:"AIzaSyDEQ3P3wUp9iZcAtIgbIy7rNMmIsoYFUpY",
+ authDomain:"chfc-b3e1e.firebaseapp.com",
+ projectId:"chfc-b3e1e",
+ storageBucket:"chfc-b3e1e.firebasestorage.app",
+ messagingSenderId:"579633394553",
+ appId:"1:579633394553:web:004db4f2ca0e5def7335a8",
+ measurementId:"G-FPKM84VMX2"
+};
+const DEFAULT_DATA={name:"CHFC Fast Food Restaurant",phone:"917007387666",hours:"11 AM – 11 PM",offer:"",dishes:[
+{c:"Pizza",n:"Margherita Pizza",p:149,d:"Tomato sauce and cheese",img:"",on:true,best:false},
+{c:"Pizza",n:"Paneer Tikka Pizza",p:229,d:"Paneer, onion, capsicum",img:"",on:true,best:true},
+{c:"Burgers",n:"Classic Veg Burger",p:59,d:"Veg patty, onion, tomato",img:"",on:true,best:true},
+{c:"Burgers",n:"Cheese Burger",p:79,d:"With a cheese slice",img:"",on:true,best:false},
+{c:"Momos",n:"Steamed Veg Momos",p:69,d:"With red chutney",img:"",on:true,best:true},
+{c:"Momos",n:"Fried Veg Momos",p:89,d:"Crisp, with red chutney",img:"",on:true,best:false},
+{c:"Chowmein & Noodles",n:"Veg Chowmein",p:79,d:"Wok-tossed vegetables",img:"",on:true,best:false},
+{c:"Rolls & Wraps",n:"Paneer Roll",p:99,d:"Spiced paneer in a paratha",img:"",on:true,best:false},
+{c:"Sandwiches",n:"Grilled Veg Sandwich",p:79,d:"Vegetables and chutney",img:"",on:true,best:false},
+{c:"Dosa",n:"Masala Dosa",p:99,d:"With sambar and chutney",img:"",on:true,best:false},
+{c:"French Fries",n:"Masala Fries",p:79,d:"Masala seasoning",img:"",on:true,best:false},
+{c:"Chinese Food",n:"Veg Manchurian",p:119,d:"Spicy sauce",img:"",on:true,best:false},
+{c:"Snacks & Combos",n:"Burger Fries Combo",p:129,d:"Veg burger and fries",img:"",on:true,best:false}
+]};
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data=structuredClone(DEFAULT_DATA),db,auth,firestore,cart={},menuByName={},orderUnsub;
+const money=n=>"₹"+Number(n||0);
+function drawMenu(){
+ menuByName={};const groups={};
+ data.dishes.forEach(d=>{menuByName[d.n]=d;(groups[d.c]??=[]).push(d)});
+ const card=d=>`<article class="card">${d.img?`<img loading="lazy" src="${esc(d.img)}" alt="${esc(d.n)}">`:'<div class="ic" aria-hidden="true">🍽️</div>'}<h3><span class="veg">▣</span> ${esc(d.n)}</h3><p>${esc(d.d)}</p><b>${money(d.p)}</b><br>${d.on?`<button data-add="${esc(d.n)}">Add to cart</button>`:'<i>Currently unavailable</i>'}</article>`;
+ $("best").innerHTML=data.dishes.filter(d=>d.best&&d.on).map(card).join("");
+ $("tabs").replaceChildren();Object.keys(groups).forEach((cat,i)=>{const b=document.createElement("button");b.type="button";b.textContent=cat;b.className=i===0?"on":"";b.onclick=()=>{$("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("items").innerHTML=groups[cat].map(card).join("")};$("tabs").append(b)});
+ const first=Object.keys(groups)[0];$("items").innerHTML=first?groups[first].map(card).join(""):"No dishes available.";
+ $("offer").textContent=data.offer||"";$("restaurantInfo").innerHTML=`${esc(data.name)}<br>Near Don Bosco School, Awas Vikas Colony, Lakhimpur, Uttar Pradesh – 262701<br>Open daily, ${esc(data.hours)}`;
+ $("callLink").href="tel:+"+data.phone;$("callLink").textContent="Call "+data.phone;$("waLink").href="https://wa.me/"+data.phone;drawCart();
+}
+function drawCart(){let entries=Object.entries(cart).filter(([n,q])=>q>0&&menuByName[n]?.on);let total=entries.reduce((s,[n,q])=>s+menuByName[n].p*q,0);$("cartCount").textContent=entries.reduce((s,[,q])=>s+q,0);$("cartList").innerHTML=entries.length?entries.map(([n,q])=>`<div class="row"><span>${esc(n)} × ${q}<br>${money(menuByName[n].p*q)}</span><button type="button" data-less="${esc(n)}" aria-label="Remove one ${esc(n)}">−</button><button type="button" data-more="${esc(n)}" aria-label="Add one ${esc(n)}">+</button><button type="button" data-remove="${esc(n)}">Remove</button></div>`).join("")+`<h3>Total: ${money(total)}</h3>`:"<p>Your cart is empty.</p>"}
+document.addEventListener("click",e=>{let t=e.target;if(!(t instanceof HTMLElement))return;if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;drawCart()}if(t.dataset.more){cart[t.dataset.more]=(cart[t.dataset.more]||0)+1;drawCart()}if(t.dataset.less){cart[t.dataset.less]--;if(cart[t.dataset.less]<=0)delete cart[t.dataset.less];drawCart()}if(t.dataset.remove){delete cart[t.dataset.remove];drawCart()}});
+function sendWA(text){location.href="https://wa.me/"+data.phone+"?text="+encodeURIComponent(text)}
+$("orderForm").onsubmit=async e=>{e.preventDefault();let entries=Object.entries(cart).filter(([n,q])=>q>0&&menuByName[n]?.on);if(!entries.length)return alert("Please add a dish first.");let total=entries.reduce((s,[n,q])=>s+menuByName[n].p*q,0);let lines=entries.map(([n,q])=>`${q} x ${n} = ${money(menuByName[n].p*q)}`).join("\n");let order={name:$("customerName").value.trim(),mobile:$("mobile").value,address:$("address").value.trim(),items:lines,total,status:"New",at:Date.now()};try{if(db&&firestore)await firestore.addDoc(firestore.collection(db,"orders"),order);else throw new Error("Firebase is not connected.")}catch(err){console.error("Order save failed",err);alert("Order could not be saved. WhatsApp will still open so you can send it directly.");}sendWA(`*New order – CHFC*\n${lines}\n*Total: ${money(total)}*\nName: ${order.name}\nMobile: ${order.mobile}\nAddress: ${order.address}`)};
+$("contactForm").onsubmit=e=>{e.preventDefault();sendWA($("message").value)};$("year").textContent=new Date().getFullYear();
+async function initFirebase(){
+ const appMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+ const authMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+ const fsMod=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+ const app=appMod.initializeApp(firebaseConfig);auth=authMod.getAuth(app);db=fsMod.getFirestore(app);firestore=fsMod;
+ try{const snap=await fsMod.getDoc(fsMod.doc(db,"site","data"));if(snap.exists())data=snap.data()}catch(err){console.warn("Menu load failed",err)}
+ drawMenu();return {authMod,fsMod};
+}
+drawMenu();
+const modulesPromise=initFirebase().catch(err=>{console.error(err);$("adminMessage").textContent="Firebase connect nahi hua. Internet aur Firebase config check karein."});
+function showAdmin(){location.hash="admin";$("shop").hidden=true;$("adminPanel").hidden=false}
+function showShop(){if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search);$("shop").hidden=false;$("adminPanel").hidden=true}
+function adminMsg(t){$("adminMessage").textContent=t}
+$("backToSite").onclick=e=>{e.preventDefault();showShop()};
+function route(){if(location.hash==="#admin"){ $("shop").hidden=true;$("adminPanel").hidden=false;if(auth)startAdmin().catch(err=>adminMsg("Admin data load nahi hua: "+(err.code||err.message)))}else{$("shop").hidden=false;$("adminPanel").hidden=true}}
+window.addEventListener("hashchange",route);route();
+function renderDishEditor(){
+ $("dishes").innerHTML=data.dishes.map((d,i)=>`<fieldset data-index="${i}"><legend>${esc(d.n||"New dish")}</legend>
+ <label>Dish name<input data-field="n" value="${esc(d.n)}"></label><label>Category<input data-field="c" value="${esc(d.c)}"></label><label>Price (₹)<input data-field="p" type="number" min="1" value="${esc(d.p)}"></label><label>Description<input data-field="d" value="${esc(d.d)}"></label>
+ <label><input type="checkbox" data-field="on" ${d.on?"checked":""}> Available</label><label><input type="checkbox" data-field="best" ${d.best?"checked":""}> Best seller</label>
+ ${d.img?`<img src="${esc(d.img)}" alt="Dish photo">`:""}<label>Dish photo<input type="file" accept="image/*" data-field="img"></label><button type="button" data-delete="${i}">Delete dish</button></fieldset>`).join("");
+}
+function renderSettings(){$("settings").innerHTML=[["name","Restaurant name"],["phone","WhatsApp number (91 ke saath)"],["hours","Opening hours"],["offer","Offer text"]].map(([k,l])=>`<label>${l}<input data-setting="${k}" value="${esc(data[k]||"")}"></label>`).join("")}
+$("dishes").addEventListener("change",async e=>{let target=e.target;if(!(target instanceof HTMLInputElement))return;let field=target.dataset.field;if(!field)return;let i=Number(target.closest("fieldset").dataset.index),dish=data.dishes[i];if(field==="img"){let file=target.files?.[0];if(!file)return;try{let bmp=await createImageBitmap(file),scale=Math.min(1,450/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);let ctx=c.getContext("2d");if(!ctx)throw new Error("Image canvas unavailable");ctx.drawImage(bmp,0,0,c.width,c.height);dish.img=c.toDataURL("image/jpeg",.55);renderDishEditor()}catch(err){adminMsg("Photo process nahi hui: "+err.message)}}else dish[field]=target.type==="checkbox"?target.checked:field==="p"?Number(target.value):target.value.trim()});
+$("dishes").addEventListener("click",e=>{let target=e.target;if(!(target instanceof HTMLElement))return;if(target.dataset.delete!==undefined){data.dishes.splice(Number(target.dataset.delete),1);renderDishEditor();adminMsg("Dish delete hui. Permanent karne ke liye Save all changes dabayein.")}});
+$("addDish").onclick=()=>{data.dishes.push({c:"",n:"",p:0,d:"",img:"",on:true,best:false});renderDishEditor()};
+$("saveAll").onclick=async()=>{try{if(!firestore||!db)throw new Error("Firebase is not connected.");for(const el of $("settings").querySelectorAll("[data-setting]"))data[el.dataset.setting]=el.value.trim();if(data.dishes.some(d=>!d.n||!d.c||!Number.isFinite(Number(d.p))||d.p<=0))return adminMsg("Har dish ka naam, category aur sahi price bharein.");if(new Set(data.dishes.map(d=>d.n)).size!==data.dishes.length)return adminMsg("Dish ke naam duplicate nahi hone chahiye.");await firestore.setDoc(firestore.doc(db,"site","data"),data);drawMenu();renderDishEditor();adminMsg("Changes successfully save ho gaye.")}catch(err){adminMsg("Save nahi hua: "+(err.message||err.code))}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();try{const {authMod}=await modulesPromise;await authMod.signInWithEmailAndPassword(auth,$("adminEmail").value,$("adminPassword").value)}catch(err){adminMsg("Login failed: "+(err.code||err.message))}};
+$("logoutButton").onclick=async()=>{try{const {authMod}=await modulesPromise;await authMod.signOut(auth);adminMsg("Logged out.")}catch(err){adminMsg("Logout failed: "+(err.code||err.message))}};
+$("changePassword").onclick=async()=>{let p=$("newPassword").value;if(p.length<8)return adminMsg("Password kam se kam 8 characters ka hona chahiye.");try{const {authMod}=await modulesPromise;await authMod.updatePassword(auth.currentUser,p);$("newPassword").value="";adminMsg("Password update ho gaya.")}catch(err){adminMsg("Password badalne ke liye dobara login karein. "+(err.code||""))}};
+async function startAdmin(){const {fsMod}=await modulesPromise;const user=auth.currentUser;$("loginForm").hidden=!!user;$("adminApp").hidden=true;$("logoutButton").hidden=!user;if(!user){if(orderUnsub){orderUnsub();orderUnsub=null}return}
+ try{const access=await fsMod.getDoc(fsMod.doc(db,"admins",user.uid));if(!access.exists()){await (await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js")).signOut(auth);adminMsg("Is account ko admin permission nahi di gayi hai.");return}
+ const snap=await fsMod.getDoc(fsMod.doc(db,"site","data"));data=snap.exists()?snap.data():structuredClone(DEFAULT_DATA);renderSettings();renderDishEditor();$("adminApp").hidden=false;adminMsg("Admin panel ready.");
+ if(orderUnsub)orderUnsub();orderUnsub=fsMod.onSnapshot(fsMod.query(fsMod.collection(db,"orders"),fsMod.orderBy("at","desc"),fsMod.limit(30)),q=>{$("orders").innerHTML=q.docs.map(docSnap=>{let o=docSnap.data();return `<fieldset><b>${esc(o.name)}</b> · ${esc(o.mobile)}<br>${esc(o.address)}<br>${esc(o.items)}<br>${money(o.total)} · ${esc(o.at?new Date(o.at).toLocaleString("en-IN"):"")}<label>Status<select data-order="${docSnap.id}">${["New","Preparing","Delivered","Cancelled"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></label></fieldset>`}).join("")||"Abhi koi order nahi."},err=>adminMsg("Orders load nahi hue: "+(err.code||err.message)));
+ }catch(err){adminMsg("Admin data load nahi hua: "+(err.code||err.message))}
+}
+$("orders").onchange=async e=>{let target=e.target;if(!(target instanceof HTMLSelectElement)||!target.dataset.order)return;try{await firestore.updateDoc(firestore.doc(db,"orders",target.dataset.order),{status:target.value})}catch(err){adminMsg("Order update nahi hua: "+err.message)}};
+modulesPromise.then(({authMod})=>{authMod.onAuthStateChanged(auth,()=>{if(location.hash==="#admin")startAdmin().catch(err=>adminMsg("Admin data load nahi hua: "+(err.code||err.message)));else{$("loginForm").hidden=false;$("adminApp").hidden=true;$("logoutButton").hidden=true;if(orderUnsub){orderUnsub();orderUnsub=null}}})}).catch(()=>{});
+</script>
+</body>
+</html>
